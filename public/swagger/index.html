@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>Техслужба · API</title>
+  <link rel="stylesheet" href="swagger-ui.css" />
+  <div style="padding: 18px; font: 16px system-ui">
+    <a href="/">Назад к заявкам</a> · Войдите в приложение в этой вкладке, затем откройте Swagger. Токен
+    будет подставлен автоматически.
+  </div>
+  <div id="docs"></div>
+  <script src="swagger-ui-bundle.js"></script>
+  <script>
+    fetch('/api/')
+      .then((r) => r.json())
+      .then((spec) => {
+        spec.host = location.host
+        spec.basePath = '/api'
+        spec.schemes = [location.protocol.slice(0, -1)]
+        SwaggerUIBundle({
+          spec,
+          dom_id: '#docs',
+          validatorUrl: null,
+          requestInterceptor: (req) => {
+            const token = sessionStorage.getItem('course-token')
+            if (token && new URL(req.url, location.origin).origin === location.origin)
+              req.headers.Authorization = 'Bearer ' + token
+            return req
+          },
+        })
+      })
+  </script>
+</html>

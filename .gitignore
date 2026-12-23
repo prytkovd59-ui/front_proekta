@@ -1,0 +1,9 @@
+node_modules/
+.local/
+dist/
+.env*
+*.log
+public/swagger/swagger-ui-bundle.js
+public/swagger/swagger-ui.css
+public/swagger/LICENSE
+public/swagger/NOTICE

@@ -1,0 +1,23 @@
+{
+  "name": "techservice",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node backend/setup.mjs",
+    "api": "node backend/server.mjs",
+    "dev": "node backend/server.mjs --dev",
+    "build": "vite build",
+    "test": "node --test tests/api.test.mjs",
+    "demo": "npm run build && node backend/server.mjs --preview"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-router": "7.13.1",
+    "swagger-ui-dist": "5.31.0"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2",
+    "vite": "7.3.2"
+  }
+}

@@ -1,0 +1,15 @@
+import {readFileSync as read,writeFileSync as write} from 'node:fs';
+const get=n=>read(new URL(n,import.meta.url),'utf8').replace(/^\uFEFF/,'');
+const shell=get('index.html');
+const css=get('style.css');
+const api=get('preview-api.js');
+let bundle=get('app.js');
+const replace=(from,to,max)=>{const found=bundle.split(from).length-1;if(found!==max)throw Error('Bundle changed: '+from+' ('+found+')');bundle=bundle.replaceAll(from,to);};
+replace('location.pathname','window.__previewPath',1);
+replace('location.assign(','window.__previewNavigate(',5);
+replace('href:"/"','href:"#/"',1);
+if (!shell.includes('id="root"') || /<\/script/i.test(api+bundle)) throw Error('Unexpected HTML/script content');
+const toolbar='<aside id="preview-banner"><strong>Офлайн-демо</strong><span>Учебные данные. Изменения не сохраняются при переходе на другую страницу.</span><button type="button" data-demo="operator">Оператор</button><button type="button" data-demo="admin">Администратор</button></aside>';
+const banner='#preview-banner{padding:10px 4%;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#123b3a;color:#eafffb}#preview-banner strong{font-size:15px}#preview-banner span{margin-right:auto}#preview-banner button{padding:6px 10px;color:inherit;background:#184644;border:1px solid #88bbb2}#preview-banner button[aria-pressed=true]{border-color:#fff;background:#28736b}';
+const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; base-uri \'none\'; form-action \'none\'"><title>ЧКПЗ • Офлайн-демо</title><style>'+css+'\n'+banner+'</style></head><body>'+toolbar+'<div id="root"></div><noscript>Включите JavaScript для просмотра интерфейса.</noscript><script>'+api+'\n</script><script>'+bundle+'\n</script></body></html>';
+write(new URL('preview.html',import.meta.url),html);
